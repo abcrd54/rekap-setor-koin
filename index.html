@@ -8,41 +8,34 @@
     <title>Rekap Setor Koin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <style>
       button, select, summary { min-height: 2.25rem; }
-      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
 
       :root {
-        --bg: #edf2ee;
-        --surface: #ffffff;
-        --surface-2: #f4f8f5;
-        --ink: #12241a;
-        --muted: #5c7063;
-        --line: #d8e2da;
-        --green: #15803d;
-        --green-strong: #166534;
-        --green-soft: #dcf2e3;
-        --green-soft-2: #c6e9d2;
-        --gold: #b45309;
-        --gold-soft: #fdf0d5;
-        --shadow: 0 1px 2px rgba(18, 36, 26, .05), 0 8px 24px rgba(18, 36, 26, .06);
+        --bg: #e9eae8;
+        --paper: #fdfdfc;
+        --ink: #17191c;
+        --muted: #6d7278;
+        --faint: #a7abb0;
+        --line: #dcdedd;
+        --green: #0d7a3e;
+        --green-deep: #0a5f30;
+        --green-soft: #e7f3eb;
+        --red: #cf3527;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0b1410;
-          --surface: #13211a;
-          --surface-2: #182a20;
-          --ink: #e8f2ec;
-          --muted: #9db3a6;
-          --line: #263b2f;
-          --green: #4ade80;
-          --green-strong: #86efac;
-          --green-soft: #173d28;
-          --green-soft-2: #1d4d33;
-          --gold: #fbbf24;
-          --gold-soft: #3a2d10;
-          --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+          --bg: #0c0e0f;
+          --paper: #15181a;
+          --ink: #eceeed;
+          --muted: #9aa19e;
+          --faint: #5d6460;
+          --line: #2b2f31;
+          --green: #2fae5f;
+          --green-deep: #177245;
+          --green-soft: #16281d;
+          --red: #ff6f61;
         }
       }
 
@@ -52,214 +45,298 @@
         margin: 0;
         background: var(--bg);
         color: var(--ink);
-        font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
         line-height: 1.5;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
       button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-      button:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+      button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
-      .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 40px; }
+      /* One sheet of paper, ruled like a ledger. No floating cards. */
+      .wrap {
+        max-width: 1060px; margin: 0 auto; min-height: 100dvh;
+        background: var(--paper);
+        border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+        padding: 26px 34px 52px;
+      }
 
-      /* ---------- Header / month nav ---------- */
-      .topbar {
-        display: flex; align-items: center; justify-content: space-between;
-        gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
+      /* ---------- Masthead ---------- */
+      .mast-row {
+        display: flex; justify-content: space-between; align-items: baseline;
+        gap: 16px; flex-wrap: wrap;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: .78rem; letter-spacing: .08em; text-transform: uppercase;
       }
-      .month-title { margin: 0; font-size: clamp(1.55rem, 5vw, 2.2rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
-      .month-sub { margin: 2px 0 0; color: var(--muted); font-size: .9rem; font-weight: 500; }
-      .nav { display: flex; align-items: center; gap: 8px; }
-      .nav-btn {
-        width: 44px; height: 44px; border-radius: 12px;
-        border: 1px solid var(--line); background: var(--surface);
-        display: grid; place-items: center; box-shadow: var(--shadow);
+      .mast-row .brand { font-weight: 600; }
+      .mast-row .mast-note { color: var(--muted); letter-spacing: .02em; text-transform: none; }
+      .month-row {
+        display: flex; align-items: flex-end; justify-content: space-between;
+        gap: 18px; flex-wrap: wrap;
+        margin-top: 14px; padding-bottom: 16px;
+        border-top: 3px solid var(--ink);
+        border-bottom: 1px solid var(--ink);
+        box-shadow: 0 4px 0 -3px var(--paper), 0 5px 0 -3px var(--ink);
       }
-      .nav-btn:hover { border-color: var(--green); color: var(--green-strong); }
-      .nav-btn svg { width: 20px; height: 20px; }
+      .month-title {
+        margin: 10px 0 0;
+        font-family: "Newsreader", Georgia, serif;
+        font-size: clamp(2.7rem, 9vw, 4.3rem);
+        font-weight: 600; letter-spacing: -0.015em; line-height: .95;
+      }
+      .month-sub {
+        margin: 8px 0 0; color: var(--muted);
+        font-family: "Newsreader", Georgia, serif; font-style: italic;
+        font-size: 1.05rem;
+      }
+      .nav { display: flex; align-items: stretch; gap: 0; padding-bottom: 4px; }
+      .nav-btn, .today-btn {
+        height: 44px; background: transparent;
+        border: 1px solid var(--ink); border-radius: 0;
+      }
+      .nav-btn { width: 44px; display: grid; place-items: center; }
+      .nav-btn + .today-btn, .today-btn + .nav-btn { border-left: none; }
       .today-btn {
-        height: 44px; padding: 0 16px; border-radius: 12px;
-        border: 1px solid var(--line); background: var(--surface);
-        font-weight: 700; font-size: .9rem; box-shadow: var(--shadow);
+        padding: 0 18px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: .8rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
       }
-      .today-btn:hover { border-color: var(--green); color: var(--green-strong); }
+      .nav-btn:hover, .today-btn:hover { background: var(--ink); color: var(--paper); }
+      .nav-btn svg { width: 18px; height: 18px; }
 
       /* ---------- Layout ---------- */
-      .layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
-      /* Mobile-first order: calendar, then the tapped date's detail right
-         below it, then the monthly recap and history. */
+      .layout { display: grid; grid-template-columns: 1fr; align-items: start; }
       @media (max-width: 879px) {
         .layout .side { display: contents; }
-        .layout .cal-card { order: 1; }
-        .layout .detail { order: 2; }
-        .layout .recap { order: 3; }
+        .layout .recap { order: 1; }
+        .layout .cal-card { order: 2; }
+        .layout .detail { order: 3; }
         .layout .history { order: 4; }
       }
       @media (min-width: 880px) {
-        .layout { grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); }
-        .side { position: sticky; top: 16px; }
+        .layout { grid-template-columns: minmax(0, 1.6fr) minmax(290px, 1fr); }
+        .cal-card { padding: 26px 34px 8px 0; }
+        .side { border-left: 1px solid var(--line); padding-left: 34px; }
       }
-      .card {
-        background: var(--surface); border: 1px solid var(--line);
-        border-radius: 20px; box-shadow: var(--shadow);
+      .side { display: grid; }
+      .side > section { padding: 24px 0; border-bottom: 1px solid var(--line); }
+      .side > section:last-child { border-bottom: none; }
+      @media (max-width: 879px) {
+        .cal-card { padding: 22px 0 4px; border-bottom: 1px solid var(--line); }
       }
-      .side { display: grid; gap: 16px; }
 
-      /* ---------- Calendar ---------- */
-      .cal-card { padding: 18px; }
-      @media (max-width: 480px) { .cal-card { padding: 12px; } }
-      .weekdays, .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-      @media (max-width: 480px) { .weekdays, .grid { gap: 4px; } }
-      .weekdays { margin-bottom: 8px; }
+      .section-head {
+        margin: 0 0 14px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: .74rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+      }
+
+      /* ---------- Recap: ledger figures, not stat cards ---------- */
+      .recap .label {
+        margin: 0; color: var(--muted);
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: .74rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+      }
+      .recap .total {
+        margin: 6px 0 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: clamp(2.4rem, 10vw, 3.4rem); font-weight: 600;
+        letter-spacing: -0.03em; line-height: 1;
+      }
+      .recap .total .unit {
+        font-family: "Newsreader", Georgia, serif; font-style: italic;
+        font-size: 1.25rem; font-weight: 500; color: var(--muted); letter-spacing: 0;
+      }
+      .stats { margin-top: 18px; border-top: 1px solid var(--ink); }
+      .stat {
+        display: flex; align-items: baseline; gap: 10px;
+        padding: 8px 0; border-bottom: 1px dotted var(--faint);
+        font-size: .92rem;
+      }
+      .stat .k { order: 1; color: var(--muted); }
+      .stat::after { content: ""; order: 2; flex: 1; border-bottom: 1px dotted var(--faint); transform: translateY(-4px); }
+      .stat .v {
+        order: 3;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-weight: 600; font-size: 1rem;
+      }
+      .recap .alltime {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+        padding-top: 12px; font-size: .92rem; font-weight: 600;
+      }
+      .recap .alltime strong {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-weight: 600; color: var(--green);
+      }
+
+      /* ---------- Calendar: ruled table, square cells ---------- */
+      .weekdays, .grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+      .weekdays { border-bottom: 1px solid var(--ink); }
       .weekdays span {
-        text-align: center; font-size: .72rem; font-weight: 700;
-        letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
-        padding: 4px 0;
+        padding: 0 0 8px 8px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+        color: var(--muted);
       }
-      .weekdays span:last-child { color: var(--green-strong); }
+      .weekdays span:last-child { color: var(--red); }
+      .grid { border-left: 1px solid var(--line); }
       .day {
-        position: relative; aspect-ratio: 1 / 1; min-height: 44px;
-        border: 1px solid transparent; border-radius: 14px;
-        background: var(--surface-2); padding: 6px;
+        position: relative; aspect-ratio: 1 / 1.08; min-height: 48px;
+        border: none; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+        border-radius: 0; background: transparent; padding: 7px 8px;
         display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
-        text-align: left; transition: border-color .12s ease, background .12s ease;
+        text-align: left;
       }
-      .day:hover { border-color: var(--green); }
-      .day .num { font-weight: 700; font-size: .95rem; line-height: 1; }
-      .day.other { opacity: .35; }
-      .day.other:hover { opacity: .7; }
-      .day.today { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
-      .day.has-entry {
-        background: var(--green-soft); border-color: var(--green-soft-2);
+      .day:hover { background: var(--green-soft); }
+      .day .num {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-weight: 500; font-size: .92rem; line-height: 1;
+        display: inline-grid; place-items: center;
+        min-width: 26px; height: 26px; margin: -2px 0 0 -3px;
       }
-      .day.has-entry .num { color: var(--green-strong); }
-      .day.selected { border-color: var(--green); box-shadow: inset 0 0 0 2px var(--green); }
-      .day.today.selected { border-color: var(--gold); box-shadow: inset 0 0 0 2px var(--green), inset 0 0 0 4px var(--gold); }
+      /* Sunday in red, like a printed Indonesian calendar. */
+      .day:nth-child(7n) .num { color: var(--red); }
+      .day.other .num { color: var(--faint); }
+      .day.other:hover .num { color: var(--muted); }
+      .day.today .num { color: var(--red); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--red); border-radius: 50%; }
+      .day.has-entry { background: var(--green-deep); color: #fff; }
+      .day.has-entry:hover { background: var(--green); }
+      .day.has-entry .num { color: #fff; font-weight: 600; }
+      .day.has-entry.today .num { color: #fff; box-shadow: inset 0 0 0 1.5px #ffb9b0; }
+      .day.selected { box-shadow: inset 0 0 0 2px var(--ink); z-index: 1; }
       .day .amt {
         font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: .68rem; font-weight: 600; color: var(--green-strong);
-        background: var(--surface); border-radius: 999px; padding: 1px 7px;
+        font-size: .72rem; font-weight: 600; letter-spacing: -0.01em;
         max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
-      @media (max-width: 480px) {
-        .day { border-radius: 10px; padding: 4px; }
-        .day .num { font-size: .85rem; }
-        .day .amt { font-size: .58rem; padding: 0 5px; }
-      }
       .legend {
-        display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px;
-        padding-top: 14px; border-top: 1px solid var(--line);
-        font-size: .82rem; color: var(--muted); font-weight: 500;
+        display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px;
+        font-size: .84rem; color: var(--muted);
       }
-      .legend span { display: inline-flex; align-items: center; gap: 7px; }
-      .swatch { width: 14px; height: 14px; border-radius: 5px; background: var(--green-soft); border: 1px solid var(--green-soft-2); flex: none; }
-      .swatch.today { background: var(--surface-2); border: 2px solid var(--gold); }
-
-      /* ---------- Recap ---------- */
-      .recap { padding: 20px; background: var(--green-strong); border-color: transparent; color: #f0fdf4; }
-      @media (prefers-color-scheme: dark) { .recap { background: #14532d; } }
-      .recap .label { margin: 0; font-size: .82rem; font-weight: 600; color: #bbf7d0; }
-      .recap .total {
-        margin: 4px 0 0; font-size: clamp(2rem, 7vw, 2.6rem); font-weight: 800;
-        letter-spacing: -0.02em; line-height: 1.05; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
-      }
-      .recap .total .unit { font-size: 1rem; font-weight: 700; color: #bbf7d0; }
-      .recap .coin { width: 30px; height: 30px; align-self: center; flex: none; }
-      .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
-      .stat { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 10px 12px; }
-      .stat .v { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 1.05rem; font-weight: 600; line-height: 1.2; word-break: break-word; }
-      .stat .k { font-size: .72rem; font-weight: 600; color: #bbf7d0; margin-top: 2px; line-height: 1.3; }
-      .recap .alltime {
-        margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.2);
-        display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
-        font-size: .88rem; font-weight: 600; color: #dcfce7;
-      }
-      .recap .alltime strong { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 1rem; color: #fff; }
+      .legend span { display: inline-flex; align-items: center; gap: 8px; }
+      .swatch { width: 13px; height: 13px; background: var(--green-deep); flex: none; }
+      .swatch.today { background: transparent; border: 1.5px solid var(--red); border-radius: 50%; }
 
       /* ---------- Detail ---------- */
-      .detail { padding: 20px; }
-      .detail h2 { margin: 0; font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; }
-      .detail .date-line { margin: 2px 0 0; color: var(--muted); font-size: .88rem; font-weight: 500; }
-      .detail-empty { margin: 16px 0 4px; color: var(--muted); font-size: .95rem; }
-      .entry {
-        margin-top: 14px; padding: 14px; border-radius: 14px;
-        background: var(--green-soft); border: 1px solid var(--green-soft-2);
+      .detail h2 {
+        margin: 0; font-family: "Newsreader", Georgia, serif;
+        font-size: 1.45rem; font-weight: 600; line-height: 1.15;
       }
-      .entry .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-      .entry .amount { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 1.35rem; font-weight: 600; color: var(--green-strong); }
-      .entry .amount small { font-family: "Plus Jakarta Sans", sans-serif; font-size: .8rem; font-weight: 700; }
-      .entry .note { margin: 8px 0 0; font-size: .92rem; color: var(--ink); white-space: pre-wrap; }
+      .detail .date-line {
+        margin: 3px 0 0; color: var(--muted);
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem;
+      }
+      .detail-empty, .history-empty {
+        margin: 12px 0 0; color: var(--muted);
+        font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: 1.02rem;
+      }
+      .entry { margin-top: 14px; padding-top: 12px; border-top: 1px dotted var(--faint); }
+      .entry .row { display: flex; align-items: baseline; gap: 10px; }
+      .entry .row::before {
+        content: "Setor"; color: var(--muted); font-size: .92rem;
+      }
+      .entry .row::after { content: ""; flex: 1; border-bottom: 1px dotted var(--faint); transform: translateY(-4px); }
+      .entry .amount {
+        order: 2;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 1.3rem; font-weight: 600; color: var(--green);
+      }
+      .entry .amount small {
+        font-family: "Newsreader", Georgia, serif; font-style: italic;
+        font-size: .95rem; font-weight: 500; color: var(--muted);
+      }
+      .entry .note { margin: 6px 0 0; font-size: .94rem; white-space: pre-wrap; }
       .detail .day-total {
-        margin-top: 14px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-        font-weight: 700; font-size: .95rem;
+        margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ink);
+        display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        font-weight: 600; font-size: .95rem;
       }
-      .detail .day-total strong { font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--green-strong); }
+      .detail .day-total strong {
+        font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--green);
+      }
 
-      /* ---------- History ---------- */
-      .history { padding: 20px; }
-      .history h2 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; }
-      .history .sub { margin: 0; color: var(--muted); font-size: .88rem; font-weight: 500; }
-      .history ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
-      .history li button {
-        width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
-        padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line);
-        background: var(--surface-2);
+      /* ---------- History: ledger lines ---------- */
+      .history h2 {
+        margin: 0; font-family: "Newsreader", Georgia, serif;
+        font-size: 1.45rem; font-weight: 600; line-height: 1.15;
       }
-      .history li button:hover { border-color: var(--green); }
+      .history .sub {
+        margin: 3px 0 0; color: var(--muted);
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem;
+      }
+      .history ul { list-style: none; margin: 10px 0 0; padding: 0; }
+      .history li { border-bottom: 1px dotted var(--faint); }
+      .history li:first-child { border-top: 1px solid var(--ink); }
+      .history li button {
+        width: 100%; display: flex; align-items: baseline; gap: 14px; text-align: left;
+        padding: 11px 2px; border: none; border-radius: 0; background: transparent;
+      }
+      .history li button:hover { background: var(--green-soft); }
       .history .badge {
-        flex: none; width: 44px; height: 44px; border-radius: 12px;
-        background: var(--green-soft); color: var(--green-strong);
-        display: grid; place-items: center; font-weight: 800; font-size: 1rem;
+        flex: none; width: 34px;
+        font-family: "Newsreader", Georgia, serif;
+        font-size: 1.5rem; font-weight: 600; line-height: 1; color: var(--green);
       }
       .history .meta { flex: 1; min-width: 0; }
-      .history .meta .d { font-weight: 700; font-size: .92rem; }
-      .history .meta .n { color: var(--muted); font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .history .amt { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; color: var(--green-strong); white-space: nowrap; }
-      .history-empty { margin: 14px 0 2px; color: var(--muted); font-size: .95rem; }
+      .history .meta .d { font-weight: 600; font-size: .92rem; }
+      .history .meta .n {
+        color: var(--muted); font-size: .84rem;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .history .amt {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-weight: 600; color: var(--green); white-space: nowrap;
+      }
 
-      /* ---------- Phone layout ---------- */
+      /* ---------- Phone ---------- */
       @media (max-width: 560px) {
-        .wrap { padding: 16px 12px 32px; }
-        .topbar { margin-bottom: 12px; }
-        .nav { width: 100%; }
-        .nav-btn { width: 48px; height: 48px; flex: none; }
+        .wrap { padding: 20px 16px 40px; border-left: none; border-right: none; }
+        .mast-row .mast-note { display: none; }
+        .month-row { align-items: flex-start; flex-direction: column; gap: 14px; }
+        .nav { width: 100%; padding-bottom: 0; }
+        .nav-btn { width: 52px; height: 48px; flex: none; }
         .today-btn { flex: 1; height: 48px; }
-        .layout { gap: 12px; }
-        .cal-card { padding: 10px; border-radius: 18px; }
-        .weekdays, .grid { gap: 4px; }
-        .day { min-height: 46px; }
-        .recap, .detail, .history { padding: 16px; border-radius: 18px; }
-        .stats { gap: 8px; }
-        .stat { padding: 9px 10px; }
-        .legend { font-size: .8rem; }
+        .side > section { padding: 20px 0; }
+        .weekdays span { padding-left: 5px; font-size: .66rem; }
+        .day { min-height: 50px; padding: 6px 5px; }
+        .day .num { font-size: .86rem; min-width: 24px; height: 24px; }
+        .day .amt { font-size: .62rem; }
+        .legend { font-size: .8rem; gap: 6px 16px; }
       }
 
       @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
       @media print {
         body { background: #fff; }
+        .wrap { border: none; }
         .nav { display: none; }
-        .card { box-shadow: none; }
       }
     </style>
   </head>
   <body>
     <main class="wrap">
-      <header class="topbar">
-        <div>
-          <h1 class="month-title" id="monthTitle">—</h1>
-          <p class="month-sub" id="monthSub">Rekap setor koin</p>
+      <header>
+        <div class="mast-row">
+          <span class="brand">Rekap Setor Koin</span>
+          <span class="mast-note">catatan setoran ke agency</span>
         </div>
-        <nav class="nav" aria-label="Navigasi bulan">
-          <button class="nav-btn" id="prevBtn" type="button" aria-label="Bulan sebelumnya">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
-          </button>
-          <button class="today-btn" id="todayBtn" type="button">Hari ini</button>
-          <button class="nav-btn" id="nextBtn" type="button" aria-label="Bulan berikutnya">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
-          </button>
-        </nav>
+        <div class="month-row">
+          <div>
+            <h1 class="month-title" id="monthTitle">—</h1>
+            <p class="month-sub" id="monthSub">Rekap setor koin</p>
+          </div>
+          <nav class="nav" aria-label="Navigasi bulan">
+            <button class="nav-btn" id="prevBtn" type="button" aria-label="Bulan sebelumnya">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+            </button>
+            <button class="today-btn" id="todayBtn" type="button">Hari ini</button>
+            <button class="nav-btn" id="nextBtn" type="button" aria-label="Bulan berikutnya">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
+            </button>
+          </nav>
+        </div>
       </header>
 
       <div class="layout">
-        <section class="card cal-card" aria-label="Kalender setor koin">
+        <section class="cal-card" aria-label="Kalender setor koin">
           <div class="weekdays" aria-hidden="true">
             <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
           </div>
@@ -272,16 +349,13 @@
         </section>
 
         <div class="side">
-          <section class="card recap" aria-label="Total rekap bulanan">
+          <section class="recap" aria-label="Total rekap bulanan">
             <p class="label" id="recapLabel">Total setor bulan ini</p>
-            <p class="total">
-              <svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f59e0b"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#fde68a" stroke-width="1.6"/><path d="M12 7.2v9.6M9.4 9.3c.5-.9 1.5-1.4 2.6-1.4 1.5 0 2.6.9 2.6 2.1 0 2.9-5.2 1.6-5.2 4 0 1.2 1.1 2.1 2.6 2.1 1.1 0 2.1-.5 2.6-1.4" fill="none" stroke="#fff7ed" stroke-width="1.6" stroke-linecap="round"/></svg>
-              <span id="monthTotal">0</span><span class="unit">koin</span>
-            </p>
+            <p class="total"><span id="monthTotal">0</span><span class="unit">koin</span></p>
             <div class="stats">
-              <div class="stat"><div class="v" id="statDays">0</div><div class="k">hari setor</div></div>
-              <div class="stat"><div class="v" id="statCount">0</div><div class="k">kali setor</div></div>
-              <div class="stat"><div class="v" id="statAvg">0</div><div class="k">rata-rata / setor</div></div>
+              <div class="stat"><div class="v" id="statDays">0</div><div class="k">Hari setor</div></div>
+              <div class="stat"><div class="v" id="statCount">0</div><div class="k">Kali setor</div></div>
+              <div class="stat"><div class="v" id="statAvg">0</div><div class="k">Rata-rata per setor</div></div>
             </div>
             <div class="alltime">
               <span>Total keseluruhan</span>
@@ -289,13 +363,13 @@
             </div>
           </section>
 
-          <section class="card detail" aria-label="Detail tanggal" aria-live="polite">
+          <section class="detail" aria-label="Detail tanggal" aria-live="polite">
             <h2 id="detailTitle">Detail tanggal</h2>
             <p class="date-line" id="detailDate">—</p>
             <div id="detailBody"></div>
           </section>
 
-          <section class="card history" aria-label="Riwayat setor bulan ini">
+          <section class="history" aria-label="Riwayat setor bulan ini">
             <h2>Riwayat bulan ini</h2>
             <p class="sub" id="historySub">—</p>
             <div id="historyBody"></div>
@@ -377,7 +451,7 @@
           html += '<button type="button" class="' + cls + '" data-date="' + k + '" aria-label="' + esc(label) + '"' +
                   (k === selectedKey ? ' aria-current="date"' : "") + ">" +
                   '<span class="num">' + dt.getDate() + "</span>" +
-                  (total > 0 ? '<span class="amt">' + fmtCompact(total) + "</span>" : "") +
+                  (total > 0 ? '<span class="amt">+' + fmtCompact(total) + "</span>" : "") +
                   "</button>";
         }
         grid.innerHTML = html;
@@ -425,7 +499,7 @@
               '<span class="badge">' + p.d + "</span>" +
               '<span class="meta"><span class="d">' + esc(longDate(e.date)) + "</span>" +
               (sub ? '<br><span class="n">' + esc(sub) + "</span>" : "") + "</span>" +
-              '<span class="amt">' + fmt(+e.amount || 0) + "</span></button></li>";
+              '<span class="amt">+' + fmt(+e.amount || 0) + "</span></button></li>";
           }).join("");
           hb.innerHTML = "<ul>" + items + "</ul>";
           Array.prototype.forEach.call(hb.querySelectorAll("button[data-date]"), function (btn) {
