@@ -139,8 +139,8 @@
       .layout { display: grid; grid-template-columns: 1fr; align-items: start; }
       @media (max-width: 879px) {
         .layout .side { display: contents; }
-        .layout .recap { order: 1; }
-        .layout .cal-card { order: 2; }
+        .layout .cal-card { order: 1; }
+        .layout .recap { order: 2; }
         .layout .detail { order: 3; }
         .layout .history { order: 4; }
       }
@@ -682,6 +682,13 @@
         viewY = now.getFullYear(); viewM = now.getMonth(); selectedKey = todayKey; render(anim);
       });
 
+      // Choice is saved in localStorage so it survives refresh/reopen.
+      try {
+        var savedTheme = localStorage.getItem("rekap-theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        }
+      } catch (e) {}
       // --- Theme toggle: follows the device until tapped, then overrides it ---
       var themeBtn = document.getElementById("themeBtn");
       var themeLabel = document.getElementById("themeLabel");
@@ -699,6 +706,7 @@
       themeBtn.addEventListener("click", function () {
         document.documentElement.setAttribute(
           "data-theme", currentTheme() === "dark" ? "light" : "dark");
+        try { localStorage.setItem("rekap-theme", currentTheme()); } catch (e) {}
         syncThemeBtn();
       });
       if (darkQuery.addEventListener) darkQuery.addEventListener("change", syncThemeBtn);
