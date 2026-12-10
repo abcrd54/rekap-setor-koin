@@ -107,7 +107,6 @@
         margin-top: 14px; padding-bottom: 16px;
         border-top: 3px solid var(--ink);
         border-bottom: 1px solid var(--ink);
-        box-shadow: 0 4px 0 -3px var(--paper), 0 5px 0 -3px var(--ink);
       }
       .month-title {
         margin: 10px 0 0;
@@ -233,6 +232,7 @@
       .day.has-entry { background: var(--green-deep); color: #fff; }
       .day.has-entry:hover { background: var(--green); }
       .day.has-entry .num { color: #fff; font-weight: 600; }
+      .day.has-entry:nth-child(7n) .num { border-bottom: 2px solid var(--red); }
       .day.has-entry.today .num { color: #fff; box-shadow: inset 0 0 0 1.5px #ffb9b0; }
       .day.selected { box-shadow: inset 0 0 0 2px var(--ink); z-index: 1; }
       .day .amt {
@@ -276,7 +276,10 @@
         font-family: Georgia, "Times New Roman", "Nimbus Roman", serif; font-style: italic;
         font-size: .95rem; font-weight: 500; color: var(--muted);
       }
-      .entry .note { margin: 6px 0 0; font-size: .94rem; white-space: pre-wrap; }
+      .entry .note-sum { margin: 6px 0 0; font-size: .94rem; }
+      .entry .note-list { margin: 6px 0 0; font-size: .94rem; white-space: pre-wrap; }
+      .note-toggle { margin-top: 8px; padding: 6px 10px; border: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: .82rem; cursor: pointer; }
+      .note-toggle:hover { background: var(--ink); color: var(--paper); }
       .detail .day-total {
         margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ink);
         display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -329,8 +332,8 @@
         .today-btn { flex: 1; height: 48px; }
         .side > section { padding: 20px 0; }
         .weekdays span { padding-left: 5px; font-size: .66rem; }
-        .day { min-height: 50px; padding: 6px 3px; }
-        .day .num { font-size: .86rem; min-width: 24px; height: 24px; }
+        .day { min-height: 44px; padding: 5px 3px; aspect-ratio: 1 / 0.95; }
+        .day .num { font-size: .86rem; min-width: 22px; height: 22px; }
         .day .amt { font-size: .58rem; }
         .legend { font-size: .8rem; gap: 6px 16px; }
       }
@@ -360,9 +363,9 @@
       .day:active { box-shadow: inset 0 0 0 2px var(--green); }
       .day.selected .num { animation: popIn .3s cubic-bezier(.34,1.56,.64,1) both; }
       .day.today .num { animation: todayPulse 3s ease-in-out infinite; }
-      .day.today.selected .num { animation: popIn .3s cubic-bezier(.34,1.56,.64,1) both, todayPulse 3s ease-in-out .4s infinite; }
-      .day.has-entry.today .num,
-      .day.has-entry.today.selected .num { animation: popIn .3s cubic-bezier(.34,1.56,.64,1) both; }
+      .day.today.selected .num { animation: popIn .3s cubic-bezier(.34,1.56,.64,1) both; box-shadow: none; }
+      .day.has-entry.today .num { animation: popIn .3s cubic-bezier(.34,1.56,.64,1) both; }
+      .day.has-entry.today.selected .num { animation: popIn .3s cubic-bezier(.34,1.56,.64,1) both; box-shadow: none; }
       .nav-btn, .today-btn, .theme-btn { transition: background-color .18s ease, color .18s ease, transform .12s ease; }
       .nav-btn:active, .theme-btn:active { transform: scale(.94); }
       .today-btn:active { transform: scale(.97); }
@@ -430,7 +433,6 @@
           <div class="legend">
             <span><i class="swatch"></i> Hari setor koin</span>
             <span><i class="swatch today"></i> Hari ini</span>
-            <span>Klik tanggal untuk lihat detail</span>
           </div>
         </section>
 
@@ -649,17 +651,33 @@
         document.getElementById("detailTitle").textContent =
           entries.length > 1 ? entries.length + " setoran" : "Setoran tercatat";
         var html = entries.map(function (e) {
+          var lines = (e.note || "").split("\n");
+          var sum = lines[0] || "";
+          var rest = lines.slice(1).filter(function (l) { return l.trim(); });
+          var noteHtml = "";
+          if (sum) noteHtml += '<p class="note-sum">' + esc(sum) + "</p>";
+          if (rest.length) {
+            noteHtml += '<button type="button" class="note-toggle" data-count="' + rest.length + '" aria-expanded="false">Lihat ' + rest.length + " nama</button>" +
+              '<p class="note-list" hidden>' + esc(rest.join("\n")) + "</p>";
+          }
           return '<div class="entry"><div class="row">' +
             '<span class="amount">' + fmt(+e.amount || 0) + ' <small>koin</small></span>' +
-            "</div>" +
-            (e.note ? '<p class="note">' + esc(e.note) + "</p>" : "") +
-            "</div>";
+            "</div>" + noteHtml + "</div>";
         }).join("");
         if (entries.length > 1) {
           html += '<div class="day-total"><span>Total hari ini</span><strong>' +
                   fmt(dayTotal(selectedKey)) + " koin</strong></div>";
         }
         body.innerHTML = html;
+        Array.prototype.forEach.call(body.querySelectorAll(".note-toggle"), function (btn) {
+          btn.addEventListener("click", function () {
+            var list = btn.nextElementSibling;
+            var open = list.hidden;
+            list.hidden = !open;
+            btn.setAttribute("aria-expanded", String(open));
+            btn.textContent = open ? "Sembunyikan nama" : "Lihat " + btn.getAttribute("data-count") + " nama";
+          });
+        });
       }
 
       function select(k, fromCalendar) {
