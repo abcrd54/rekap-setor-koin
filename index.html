@@ -335,7 +335,48 @@
         .legend { font-size: .8rem; gap: 6px 16px; }
       }
 
-      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+      /* ---------- Motion ---------- */
+      body { overflow-x: clip; }
+      @keyframes fadeRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      @keyframes cellIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      @keyframes slideNext { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+      @keyframes slidePrev { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+      @keyframes popIn { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+      @keyframes todayPulse {
+        0%, 100% { box-shadow: inset 0 0 0 1.5px var(--red); }
+        50% { box-shadow: inset 0 0 0 1.5px var(--red), 0 0 0 5px color-mix(in srgb, var(--red) 16%, transparent); }
+      }
+      .mast-row { animation: fadeRise .5s ease both; }
+      .month-row { animation: fadeRise .55s ease .06s both; }
+      .recap { animation: fadeRise .55s ease .14s both; }
+      .detail { animation: fadeRise .55s ease .2s both; }
+      .history { animation: fadeRise .55s ease .26s both; }
+      .cal-card { overflow: hidden; }
+      .grid.enter .day { animation: cellIn .4s cubic-bezier(.22,.61,.36,1) both; }
+      .grid.slide-next, .month-title.slide-next { animation: slideNext .38s cubic-bezier(.22,.61,.36,1) both; }
+      .grid.slide-prev, .month-title.slide-prev { animation: slidePrev .38s cubic-bezier(.22,.61,.36,1) both; }
+      .grid.enter .day.has-entry .amt { animation: popIn .45s cubic-bezier(.34,1.56,.64,1) .3s both; }
+      .day { transition: background-color .18s ease, color .18s ease, box-shadow .18s ease; }
+      .day:active { box-shadow: inset 0 0 0 2px var(--green); }
+      .day.selected .num { animation: popIn .3s cubic-bezier(.34,1.56,.64,1) both; }
+      .day.today .num { animation: todayPulse 3s ease-in-out infinite; }
+      .day.today.selected .num { animation: popIn .3s cubic-bezier(.34,1.56,.64,1) both, todayPulse 3s ease-in-out .4s infinite; }
+      .day.has-entry.today .num,
+      .day.has-entry.today.selected .num { animation: popIn .3s cubic-bezier(.34,1.56,.64,1) both; }
+      .nav-btn, .today-btn, .theme-btn { transition: background-color .18s ease, color .18s ease, transform .12s ease; }
+      .nav-btn:active, .theme-btn:active { transform: scale(.94); }
+      .today-btn:active { transform: scale(.97); }
+      .theme-btn svg { transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+      .theme-btn:active svg { transform: rotate(-24deg) scale(1.12); }
+      #detailBody.anim { animation: fadeRise .35s ease both; }
+      .history ul.anim li { animation: fadeRise .4s ease both; }
+      .history li button { transition: background-color .18s ease; }
+      .history .badge { transition: transform .18s ease; }
+      .history li button:hover .badge { transform: translateX(3px); }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+      }
       @media print {
         :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
           color-scheme: light;
@@ -472,11 +513,36 @@
       var viewY = now.getFullYear(), viewM = now.getMonth();
       var todayKey = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
       var selectedKey = todayKey;
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var displayedTotal = 0, totalRaf = null;
+      function animateTotal(target) {
+        var el = document.getElementById("monthTotal");
+        if (totalRaf) cancelAnimationFrame(totalRaf);
+        if (reduceMotion.matches || displayedTotal === target) {
+          displayedTotal = target; el.textContent = fmt(target); return;
+        }
+        var from = displayedTotal, start = null;
+        function step(ts) {
+          if (!start) start = ts;
+          var t = Math.min((ts - start) / 650, 1);
+          var eased = 1 - Math.pow(1 - t, 3);
+          displayedTotal = Math.round(from + (target - from) * eased);
+          el.textContent = fmt(displayedTotal);
+          if (t < 1) totalRaf = requestAnimationFrame(step);
+        }
+        totalRaf = requestAnimationFrame(step);
+      }
+      function retrigger(el, cls) {
+        el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+      }
 
       var grid = document.getElementById("grid");
 
-      function render() {
-        document.getElementById("monthTitle").textContent = MONTHS[viewM] + " " + viewY;
+      function render(anim) {
+        var title = document.getElementById("monthTitle");
+        title.textContent = MONTHS[viewM] + " " + viewY;
+        title.classList.remove("slide-next", "slide-prev");
+        if (anim === "next" || anim === "prev") retrigger(title, "slide-" + anim);
 
         // --- Calendar grid (Senin first, 6 rows) ---
         var first = new Date(viewY, viewM, 1);
@@ -494,12 +560,17 @@
           if (k === selectedKey) cls += " selected";
           var label = longDate(k) + (total > 0 ? ", setor " + fmt(total) + " koin" : ", tidak ada setoran");
           html += '<button type="button" class="' + cls + '" data-date="' + k + '" aria-label="' + esc(label) + '"' +
-                  (k === selectedKey ? ' aria-current="date"' : "") + ">" +
+                  (k === selectedKey ? ' aria-current="date"' : "") +
+                  (anim === "enter" ? ' style="animation-delay:' + Math.min(i * 10, 300) + 'ms"' : "") + ">" +
                   '<span class="num">' + dt.getDate() + "</span>" +
                   (total > 0 ? '<span class="amt">+' + fmtCompact(total) + "</span>" : "") +
                   "</button>";
         }
         grid.innerHTML = html;
+        grid.className = "grid";
+        void grid.offsetWidth;
+        if (anim === "enter") grid.classList.add("enter");
+        else if (anim === "next" || anim === "prev") grid.classList.add("slide-" + anim);
         Array.prototype.forEach.call(grid.querySelectorAll(".day"), function (btn) {
           btn.addEventListener("click", function () { select(btn.getAttribute("data-date"), true); });
         });
@@ -517,7 +588,7 @@
             ? "Setor di " + dayCount + " hari pada " + MONTHS[viewM] + " " + viewY
             : "Belum ada setoran tercatat di " + MONTHS[viewM] + " " + viewY;
         document.getElementById("recapLabel").textContent = "Total setor " + MONTHS[viewM] + " " + viewY;
-        document.getElementById("monthTotal").textContent = fmt(monthTotal);
+        animateTotal(monthTotal);
         document.getElementById("statDays").textContent = fmt(dayCount);
         document.getElementById("statCount").textContent = fmt(monthEntries.length);
         document.getElementById("statAvg").textContent =
@@ -537,16 +608,16 @@
         if (!sorted.length) {
           hb.innerHTML = '<p class="history-empty">Tanggal yang hijau di kalender menandai hari setor. Setoran yang tercatat akan muncul di sini.</p>';
         } else {
-          var items = sorted.map(function (e) {
+          var items = sorted.map(function (e, idx) {
             var p = parseKey(e.date);
             var sub = e.note || "";
-            return '<li><button type="button" data-date="' + e.date + '" aria-label="Lihat detail ' + esc(longDate(e.date)) + '">' +
+            return '<li style="animation-delay:' + Math.min(idx * 55, 330) + 'ms"><button type="button" data-date="' + e.date + '" aria-label="Lihat detail ' + esc(longDate(e.date)) + '">' +
               '<span class="badge">' + p.d + "</span>" +
               '<span class="meta"><span class="d">' + esc(longDate(e.date)) + "</span>" +
               (sub ? '<br><span class="n">' + esc(sub) + "</span>" : "") + "</span>" +
               '<span class="amt">+' + fmt(+e.amount || 0) + "</span></button></li>";
           }).join("");
-          hb.innerHTML = "<ul>" + items + "</ul>";
+          hb.innerHTML = "<ul" + (anim ? ' class="anim"' : "") + ">" + items + "</ul>";
           Array.prototype.forEach.call(hb.querySelectorAll("button[data-date]"), function (btn) {
             btn.addEventListener("click", function () { select(btn.getAttribute("data-date"), false); });
           });
@@ -560,6 +631,7 @@
         document.getElementById("detailDate").textContent = longDate(selectedKey) +
           (selectedKey === todayKey ? " · hari ini" : "");
         var body = document.getElementById("detailBody");
+        retrigger(body, "anim");
         if (!entries.length) {
           document.getElementById("detailTitle").textContent = "Tidak ada setoran";
           body.innerHTML = '<p class="detail-empty">Tidak ada setor koin yang tercatat pada tanggal ini.</p>';
@@ -584,21 +656,30 @@
       function select(k, fromCalendar) {
         selectedKey = k;
         var p = parseKey(k);
-        if (p.y !== viewY || p.m !== viewM) { viewY = p.y; viewM = p.m; }
-        render();
+        var anim = null;
+        if (p.y !== viewY || p.m !== viewM) {
+          anim = (p.y * 12 + p.m) > (viewY * 12 + viewM) ? "next" : "prev";
+          viewY = p.y; viewM = p.m;
+        }
+        render(anim);
         if (!fromCalendar) {
-          document.querySelector(".detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          document.querySelector(".detail").scrollIntoView({
+            behavior: reduceMotion.matches ? "auto" : "smooth", block: "nearest"
+          });
         }
       }
 
       document.getElementById("prevBtn").addEventListener("click", function () {
-        viewM--; if (viewM < 0) { viewM = 11; viewY--; } render();
+        viewM--; if (viewM < 0) { viewM = 11; viewY--; } render("prev");
       });
       document.getElementById("nextBtn").addEventListener("click", function () {
-        viewM++; if (viewM > 11) { viewM = 0; viewY++; } render();
+        viewM++; if (viewM > 11) { viewM = 0; viewY++; } render("next");
       });
       document.getElementById("todayBtn").addEventListener("click", function () {
-        viewY = now.getFullYear(); viewM = now.getMonth(); selectedKey = todayKey; render();
+        var target = now.getFullYear() * 12 + now.getMonth();
+        var current = viewY * 12 + viewM;
+        var anim = target === current ? "enter" : (target > current ? "next" : "prev");
+        viewY = now.getFullYear(); viewM = now.getMonth(); selectedKey = todayKey; render(anim);
       });
 
       // --- Theme toggle: follows the device until tapped, then overrides it ---
@@ -623,7 +704,7 @@
       if (darkQuery.addEventListener) darkQuery.addEventListener("change", syncThemeBtn);
       syncThemeBtn();
 
-      render();
+      render("enter");
     </script>
   </body>
 </html>
