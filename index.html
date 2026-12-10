@@ -135,7 +135,8 @@
       .nav-btn svg { width: 18px; height: 18px; }
 
       /* ---------- Layout ---------- */
-      .layout { display: grid; grid-template-columns: 1fr; align-items: start; }
+      .layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+      .layout > * { min-width: 0; }
       @media (max-width: 879px) {
         .layout .side { display: contents; }
         .layout .cal-card { order: 1; }
