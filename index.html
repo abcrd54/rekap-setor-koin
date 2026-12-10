@@ -350,11 +350,6 @@
         0%, 100% { box-shadow: inset 0 0 0 1.5px var(--red); }
         50% { box-shadow: inset 0 0 0 1.5px var(--red), 0 0 0 5px color-mix(in srgb, var(--red) 16%, transparent); }
       }
-      .mast-row { animation: fadeRise .5s ease both; }
-      .month-row { animation: fadeRise .55s ease .06s both; }
-      .recap { animation: fadeRise .55s ease .14s both; }
-      .detail { animation: fadeRise .55s ease .2s both; }
-      .history { animation: fadeRise .55s ease .26s both; }
       .cal-card { overflow: hidden; }
       .grid.enter .day { animation: cellIn .4s cubic-bezier(.22,.61,.36,1) both; }
       .grid.slide-next, .month-title.slide-next { animation: slideNext .38s cubic-bezier(.22,.61,.36,1) both; }
@@ -527,10 +522,10 @@
       var selectedKey = todayKey;
       var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       var displayedTotal = 0, totalRaf = null;
-      function animateTotal(target) {
+      function animateTotal(target, instant) {
         var el = document.getElementById("monthTotal");
         if (totalRaf) cancelAnimationFrame(totalRaf);
-        if (reduceMotion.matches || displayedTotal === target) {
+        if (instant || reduceMotion.matches || displayedTotal === target) {
           displayedTotal = target; el.textContent = fmt(target); return;
         }
         var from = displayedTotal, start = null;
@@ -550,6 +545,7 @@
 
       var grid = document.getElementById("grid");
 
+      var firstPaint = true;
       function render(anim) {
         var title = document.getElementById("monthTitle");
         title.textContent = MONTHS[viewM] + " " + viewY;
@@ -600,7 +596,7 @@
             ? "Setor di " + dayCount + " hari pada " + MONTHS[viewM] + " " + viewY
             : "Belum ada setoran tercatat di " + MONTHS[viewM] + " " + viewY;
         document.getElementById("recapLabel").textContent = "Total setor " + MONTHS[viewM] + " " + viewY;
-        animateTotal(monthTotal);
+        animateTotal(monthTotal, firstPaint);
         document.getElementById("statDays").textContent = fmt(dayCount);
         document.getElementById("statCount").textContent = fmt(monthEntries.length);
         document.getElementById("statAvg").textContent =
@@ -636,6 +632,7 @@
         }
 
         renderDetail();
+        firstPaint = false;
       }
 
       function renderDetail() {
@@ -643,7 +640,7 @@
         document.getElementById("detailDate").textContent = longDate(selectedKey) +
           (selectedKey === todayKey ? " · hari ini" : "");
         var body = document.getElementById("detailBody");
-        retrigger(body, "anim");
+        if (!firstPaint) retrigger(body, "anim");
         if (!entries.length) {
           document.getElementById("detailTitle").textContent = "Tidak ada setoran";
           body.innerHTML = '<p class="detail-empty">Tidak ada setor koin yang tercatat pada tanggal ini.</p>';
@@ -740,7 +737,7 @@
       if (darkQuery.addEventListener) darkQuery.addEventListener("change", syncThemeBtn);
       syncThemeBtn();
 
-      render("enter");
+      render();
     </script>
   </body>
 </html>
