@@ -617,7 +617,7 @@
         } else {
           var items = sorted.map(function (e, idx) {
             var p = parseKey(e.date);
-            var sub = e.note || "";
+            var sub = (e.note || "").split("\n")[0];
             return '<li style="animation-delay:' + Math.min(idx * 55, 330) + 'ms"><button type="button" data-date="' + e.date + '" aria-label="Lihat detail ' + esc(longDate(e.date)) + '">' +
               '<span class="badge">' + p.d + "</span>" +
               '<span class="meta"><span class="d">' + esc(longDate(e.date)) + "</span>" +
