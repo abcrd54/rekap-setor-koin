@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Rekap Setor Koin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <style>
+      button, select, summary { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #edf2ee;
+        --surface: #ffffff;
+        --surface-2: #f4f8f5;
+        --ink: #12241a;
+        --muted: #5c7063;
+        --line: #d8e2da;
+        --green: #15803d;
+        --green-strong: #166534;
+        --green-soft: #dcf2e3;
+        --green-soft-2: #c6e9d2;
+        --gold: #b45309;
+        --gold-soft: #fdf0d5;
+        --shadow: 0 1px 2px rgba(18, 36, 26, .05), 0 8px 24px rgba(18, 36, 26, .06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1410;
+          --surface: #13211a;
+          --surface-2: #182a20;
+          --ink: #e8f2ec;
+          --muted: #9db3a6;
+          --line: #263b2f;
+          --green: #4ade80;
+          --green-strong: #86efac;
+          --green-soft: #173d28;
+          --green-soft-2: #1d4d33;
+          --gold: #fbbf24;
+          --gold-soft: #3a2d10;
+          --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.5;
+      }
+      button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+      button:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 40px; }
+
+      /* ---------- Header / month nav ---------- */
+      .topbar {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
+      }
+      .month-title { margin: 0; font-size: clamp(1.55rem, 5vw, 2.2rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+      .month-sub { margin: 2px 0 0; color: var(--muted); font-size: .9rem; font-weight: 500; }
+      .nav { display: flex; align-items: center; gap: 8px; }
+      .nav-btn {
+        width: 44px; height: 44px; border-radius: 12px;
+        border: 1px solid var(--line); background: var(--surface);
+        display: grid; place-items: center; box-shadow: var(--shadow);
+      }
+      .nav-btn:hover { border-color: var(--green); color: var(--green-strong); }
+      .nav-btn svg { width: 20px; height: 20px; }
+      .today-btn {
+        height: 44px; padding: 0 16px; border-radius: 12px;
+        border: 1px solid var(--line); background: var(--surface);
+        font-weight: 700; font-size: .9rem; box-shadow: var(--shadow);
+      }
+      .today-btn:hover { border-color: var(--green); color: var(--green-strong); }
+
+      /* ---------- Layout ---------- */
+      .layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+      /* Mobile-first order: calendar, then the tapped date's detail right
+         below it, then the monthly recap and history. */
+      @media (max-width: 879px) {
+        .layout .side { display: contents; }
+        .layout .cal-card { order: 1; }
+        .layout .detail { order: 2; }
+        .layout .recap { order: 3; }
+        .layout .history { order: 4; }
+      }
+      @media (min-width: 880px) {
+        .layout { grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); }
+        .side { position: sticky; top: 16px; }
+      }
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 20px; box-shadow: var(--shadow);
+      }
+      .side { display: grid; gap: 16px; }
+
+      /* ---------- Calendar ---------- */
+      .cal-card { padding: 18px; }
+      @media (max-width: 480px) { .cal-card { padding: 12px; } }
+      .weekdays, .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+      @media (max-width: 480px) { .weekdays, .grid { gap: 4px; } }
+      .weekdays { margin-bottom: 8px; }
+      .weekdays span {
+        text-align: center; font-size: .72rem; font-weight: 700;
+        letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+        padding: 4px 0;
+      }
+      .weekdays span:last-child { color: var(--green-strong); }
+      .day {
+        position: relative; aspect-ratio: 1 / 1; min-height: 44px;
+        border: 1px solid transparent; border-radius: 14px;
+        background: var(--surface-2); padding: 6px;
+        display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
+        text-align: left; transition: border-color .12s ease, background .12s ease;
+      }
+      .day:hover { border-color: var(--green); }
+      .day .num { font-weight: 700; font-size: .95rem; line-height: 1; }
+      .day.other { opacity: .35; }
+      .day.other:hover { opacity: .7; }
+      .day.today { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+      .day.has-entry {
+        background: var(--green-soft); border-color: var(--green-soft-2);
+      }
+      .day.has-entry .num { color: var(--green-strong); }
+      .day.selected { border-color: var(--green); box-shadow: inset 0 0 0 2px var(--green); }
+      .day.today.selected { border-color: var(--gold); box-shadow: inset 0 0 0 2px var(--green), inset 0 0 0 4px var(--gold); }
+      .day .amt {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: .68rem; font-weight: 600; color: var(--green-strong);
+        background: var(--surface); border-radius: 999px; padding: 1px 7px;
+        max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      @media (max-width: 480px) {
+        .day { border-radius: 10px; padding: 4px; }
+        .day .num { font-size: .85rem; }
+        .day .amt { font-size: .58rem; padding: 0 5px; }
+      }
+      .legend {
+        display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px;
+        padding-top: 14px; border-top: 1px solid var(--line);
+        font-size: .82rem; color: var(--muted); font-weight: 500;
+      }
+      .legend span { display: inline-flex; align-items: center; gap: 7px; }
+      .swatch { width: 14px; height: 14px; border-radius: 5px; background: var(--green-soft); border: 1px solid var(--green-soft-2); flex: none; }
+      .swatch.today { background: var(--surface-2); border: 2px solid var(--gold); }
+
+      /* ---------- Recap ---------- */
+      .recap { padding: 20px; background: var(--green-strong); border-color: transparent; color: #f0fdf4; }
+      @media (prefers-color-scheme: dark) { .recap { background: #14532d; } }
+      .recap .label { margin: 0; font-size: .82rem; font-weight: 600; color: #bbf7d0; }
+      .recap .total {
+        margin: 4px 0 0; font-size: clamp(2rem, 7vw, 2.6rem); font-weight: 800;
+        letter-spacing: -0.02em; line-height: 1.05; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+      }
+      .recap .total .unit { font-size: 1rem; font-weight: 700; color: #bbf7d0; }
+      .recap .coin { width: 30px; height: 30px; align-self: center; flex: none; }
+      .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+      .stat { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 10px 12px; }
+      .stat .v { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 1.05rem; font-weight: 600; line-height: 1.2; word-break: break-word; }
+      .stat .k { font-size: .72rem; font-weight: 600; color: #bbf7d0; margin-top: 2px; line-height: 1.3; }
+      .recap .alltime {
+        margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.2);
+        display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+        font-size: .88rem; font-weight: 600; color: #dcfce7;
+      }
+      .recap .alltime strong { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 1rem; color: #fff; }
+
+      /* ---------- Detail ---------- */
+      .detail { padding: 20px; }
+      .detail h2 { margin: 0; font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; }
+      .detail .date-line { margin: 2px 0 0; color: var(--muted); font-size: .88rem; font-weight: 500; }
+      .detail-empty { margin: 16px 0 4px; color: var(--muted); font-size: .95rem; }
+      .entry {
+        margin-top: 14px; padding: 14px; border-radius: 14px;
+        background: var(--green-soft); border: 1px solid var(--green-soft-2);
+      }
+      .entry .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+      .entry .amount { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 1.35rem; font-weight: 600; color: var(--green-strong); }
+      .entry .amount small { font-family: "Plus Jakarta Sans", sans-serif; font-size: .8rem; font-weight: 700; }
+      .entry .note { margin: 8px 0 0; font-size: .92rem; color: var(--ink); white-space: pre-wrap; }
+      .detail .day-total {
+        margin-top: 14px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        font-weight: 700; font-size: .95rem;
+      }
+      .detail .day-total strong { font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--green-strong); }
+
+      /* ---------- History ---------- */
+      .history { padding: 20px; }
+      .history h2 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; }
+      .history .sub { margin: 0; color: var(--muted); font-size: .88rem; font-weight: 500; }
+      .history ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+      .history li button {
+        width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
+        padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line);
+        background: var(--surface-2);
+      }
+      .history li button:hover { border-color: var(--green); }
+      .history .badge {
+        flex: none; width: 44px; height: 44px; border-radius: 12px;
+        background: var(--green-soft); color: var(--green-strong);
+        display: grid; place-items: center; font-weight: 800; font-size: 1rem;
+      }
+      .history .meta { flex: 1; min-width: 0; }
+      .history .meta .d { font-weight: 700; font-size: .92rem; }
+      .history .meta .n { color: var(--muted); font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .history .amt { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; color: var(--green-strong); white-space: nowrap; }
+      .history-empty { margin: 14px 0 2px; color: var(--muted); font-size: .95rem; }
+
+      /* ---------- Phone layout ---------- */
+      @media (max-width: 560px) {
+        .wrap { padding: 16px 12px 32px; }
+        .topbar { margin-bottom: 12px; }
+        .nav { width: 100%; }
+        .nav-btn { width: 48px; height: 48px; flex: none; }
+        .today-btn { flex: 1; height: 48px; }
+        .layout { gap: 12px; }
+        .cal-card { padding: 10px; border-radius: 18px; }
+        .weekdays, .grid { gap: 4px; }
+        .day { min-height: 46px; }
+        .recap, .detail, .history { padding: 16px; border-radius: 18px; }
+        .stats { gap: 8px; }
+        .stat { padding: 9px 10px; }
+        .legend { font-size: .8rem; }
+      }
+
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+      @media print {
+        body { background: #fff; }
+        .nav { display: none; }
+        .card { box-shadow: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="topbar">
+        <div>
+          <h1 class="month-title" id="monthTitle">—</h1>
+          <p class="month-sub" id="monthSub">Rekap setor koin</p>
+        </div>
+        <nav class="nav" aria-label="Navigasi bulan">
+          <button class="nav-btn" id="prevBtn" type="button" aria-label="Bulan sebelumnya">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+          </button>
+          <button class="today-btn" id="todayBtn" type="button">Hari ini</button>
+          <button class="nav-btn" id="nextBtn" type="button" aria-label="Bulan berikutnya">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
+          </button>
+        </nav>
+      </header>
+
+      <div class="layout">
+        <section class="card cal-card" aria-label="Kalender setor koin">
+          <div class="weekdays" aria-hidden="true">
+            <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+          </div>
+          <div class="grid" id="grid"></div>
+          <div class="legend">
+            <span><i class="swatch"></i> Hari setor koin</span>
+            <span><i class="swatch today"></i> Hari ini</span>
+            <span>Klik tanggal untuk lihat detail</span>
+          </div>
+        </section>
+
+        <div class="side">
+          <section class="card recap" aria-label="Total rekap bulanan">
+            <p class="label" id="recapLabel">Total setor bulan ini</p>
+            <p class="total">
+              <svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f59e0b"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#fde68a" stroke-width="1.6"/><path d="M12 7.2v9.6M9.4 9.3c.5-.9 1.5-1.4 2.6-1.4 1.5 0 2.6.9 2.6 2.1 0 2.9-5.2 1.6-5.2 4 0 1.2 1.1 2.1 2.6 2.1 1.1 0 2.1-.5 2.6-1.4" fill="none" stroke="#fff7ed" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <span id="monthTotal">0</span><span class="unit">koin</span>
+            </p>
+            <div class="stats">
+              <div class="stat"><div class="v" id="statDays">0</div><div class="k">hari setor</div></div>
+              <div class="stat"><div class="v" id="statCount">0</div><div class="k">kali setor</div></div>
+              <div class="stat"><div class="v" id="statAvg">0</div><div class="k">rata-rata / setor</div></div>
+            </div>
+            <div class="alltime">
+              <span>Total keseluruhan</span>
+              <strong><span id="allTotal">0</span> koin</strong>
+            </div>
+          </section>
+
+          <section class="card detail" aria-label="Detail tanggal" aria-live="polite">
+            <h2 id="detailTitle">Detail tanggal</h2>
+            <p class="date-line" id="detailDate">—</p>
+            <div id="detailBody"></div>
+          </section>
+
+          <section class="card history" aria-label="Riwayat setor bulan ini">
+            <h2>Riwayat bulan ini</h2>
+            <p class="sub" id="historySub">—</p>
+            <div id="historyBody"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // Catatan setor koin. Tambah baris baru untuk tiap setoran:
+      // { date: "2026-12-10", amount: 500, note: "Catatan bebas" }
+      var ENTRIES = [
+      ];
+
+      var MONTHS = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+      var DAYS = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      function keyOf(y, m, d) { return y + "-" + pad(m + 1) + "-" + pad(d); }
+      function fmt(n) { return n.toLocaleString("id-ID"); }
+      function fmtCompact(n) {
+        if (n >= 1000000) return trimNum(n / 1000000) + " jt";
+        if (n >= 10000) return trimNum(n / 1000) + " rb";
+        return fmt(n);
+      }
+      function trimNum(x) {
+        var s = (Math.round(x * 10) / 10).toString().replace(".", ",");
+        return s.replace(/,0$/, "");
+      }
+      function parseKey(k) {
+        var p = k.split("-");
+        return { y: +p[0], m: +p[1] - 1, d: +p[2] };
+      }
+      function longDate(k) {
+        var p = parseKey(k);
+        var dt = new Date(p.y, p.m, p.d);
+        return DAYS[dt.getDay()] + ", " + p.d + " " + MONTHS[p.m] + " " + p.y;
+      }
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      var byDate = {};
+      ENTRIES.forEach(function (e) {
+        if (!byDate[e.date]) byDate[e.date] = [];
+        byDate[e.date].push(e);
+      });
+      function dayTotal(k) {
+        return (byDate[k] || []).reduce(function (s, e) { return s + (+e.amount || 0); }, 0);
+      }
+
+      var now = new Date();
+      var viewY = now.getFullYear(), viewM = now.getMonth();
+      var todayKey = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
+      var selectedKey = todayKey;
+
+      var grid = document.getElementById("grid");
+
+      function render() {
+        document.getElementById("monthTitle").textContent = MONTHS[viewM] + " " + viewY;
+
+        // --- Calendar grid (Senin first, 6 rows) ---
+        var first = new Date(viewY, viewM, 1);
+        var lead = (first.getDay() + 6) % 7; // days before the 1st
+        var start = new Date(viewY, viewM, 1 - lead);
+        var html = "";
+        for (var i = 0; i < 42; i++) {
+          var dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+          var k = keyOf(dt.getFullYear(), dt.getMonth(), dt.getDate());
+          var total = dayTotal(k);
+          var cls = "day";
+          if (dt.getMonth() !== viewM) cls += " other";
+          if (total > 0) cls += " has-entry";
+          if (k === todayKey) cls += " today";
+          if (k === selectedKey) cls += " selected";
+          var label = longDate(k) + (total > 0 ? ", setor " + fmt(total) + " koin" : ", tidak ada setoran");
+          html += '<button type="button" class="' + cls + '" data-date="' + k + '" aria-label="' + esc(label) + '"' +
+                  (k === selectedKey ? ' aria-current="date"' : "") + ">" +
+                  '<span class="num">' + dt.getDate() + "</span>" +
+                  (total > 0 ? '<span class="amt">' + fmtCompact(total) + "</span>" : "") +
+                  "</button>";
+        }
+        grid.innerHTML = html;
+        Array.prototype.forEach.call(grid.querySelectorAll(".day"), function (btn) {
+          btn.addEventListener("click", function () { select(btn.getAttribute("data-date"), true); });
+        });
+
+        // --- Monthly recap ---
+        var prefix = viewY + "-" + pad(viewM + 1) + "-";
+        var monthEntries = ENTRIES.filter(function (e) { return e.date.indexOf(prefix) === 0; });
+        var monthTotal = monthEntries.reduce(function (s, e) { return s + (+e.amount || 0); }, 0);
+        var monthDays = {};
+        monthEntries.forEach(function (e) { monthDays[e.date] = true; });
+        var dayCount = Object.keys(monthDays).length;
+
+        document.getElementById("monthSub").textContent =
+          dayCount > 0
+            ? "Setor di " + dayCount + " hari pada " + MONTHS[viewM] + " " + viewY
+            : "Belum ada setoran tercatat di " + MONTHS[viewM] + " " + viewY;
+        document.getElementById("recapLabel").textContent = "Total setor " + MONTHS[viewM] + " " + viewY;
+        document.getElementById("monthTotal").textContent = fmt(monthTotal);
+        document.getElementById("statDays").textContent = fmt(dayCount);
+        document.getElementById("statCount").textContent = fmt(monthEntries.length);
+        document.getElementById("statAvg").textContent =
+          monthEntries.length ? fmt(Math.round(monthTotal / monthEntries.length)) : "0";
+        document.getElementById("allTotal").textContent =
+          fmt(ENTRIES.reduce(function (s, e) { return s + (+e.amount || 0); }, 0));
+
+        // --- History list ---
+        var sorted = monthEntries.slice().sort(function (a, b) {
+          return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+        });
+        document.getElementById("historySub").textContent =
+          sorted.length
+            ? sorted.length + " setoran · total " + fmt(monthTotal) + " koin"
+            : "Belum ada setoran di bulan ini.";
+        var hb = document.getElementById("historyBody");
+        if (!sorted.length) {
+          hb.innerHTML = '<p class="history-empty">Tanggal yang hijau di kalender menandai hari setor. Setoran yang tercatat akan muncul di sini.</p>';
+        } else {
+          var items = sorted.map(function (e) {
+            var p = parseKey(e.date);
+            var sub = e.note || "";
+            return '<li><button type="button" data-date="' + e.date + '" aria-label="Lihat detail ' + esc(longDate(e.date)) + '">' +
+              '<span class="badge">' + p.d + "</span>" +
+              '<span class="meta"><span class="d">' + esc(longDate(e.date)) + "</span>" +
+              (sub ? '<br><span class="n">' + esc(sub) + "</span>" : "") + "</span>" +
+              '<span class="amt">' + fmt(+e.amount || 0) + "</span></button></li>";
+          }).join("");
+          hb.innerHTML = "<ul>" + items + "</ul>";
+          Array.prototype.forEach.call(hb.querySelectorAll("button[data-date]"), function (btn) {
+            btn.addEventListener("click", function () { select(btn.getAttribute("data-date"), false); });
+          });
+        }
+
+        renderDetail();
+      }
+
+      function renderDetail() {
+        var entries = byDate[selectedKey] || [];
+        document.getElementById("detailDate").textContent = longDate(selectedKey) +
+          (selectedKey === todayKey ? " · hari ini" : "");
+        var body = document.getElementById("detailBody");
+        if (!entries.length) {
+          document.getElementById("detailTitle").textContent = "Tidak ada setoran";
+          body.innerHTML = '<p class="detail-empty">Tidak ada setor koin yang tercatat pada tanggal ini.</p>';
+          return;
+        }
+        document.getElementById("detailTitle").textContent =
+          entries.length > 1 ? entries.length + " setoran" : "Setoran tercatat";
+        var html = entries.map(function (e) {
+          return '<div class="entry"><div class="row">' +
+            '<span class="amount">' + fmt(+e.amount || 0) + ' <small>koin</small></span>' +
+            "</div>" +
+            (e.note ? '<p class="note">' + esc(e.note) + "</p>" : "") +
+            "</div>";
+        }).join("");
+        if (entries.length > 1) {
+          html += '<div class="day-total"><span>Total hari ini</span><strong>' +
+                  fmt(dayTotal(selectedKey)) + " koin</strong></div>";
+        }
+        body.innerHTML = html;
+      }
+
+      function select(k, fromCalendar) {
+        selectedKey = k;
+        var p = parseKey(k);
+        if (p.y !== viewY || p.m !== viewM) { viewY = p.y; viewM = p.m; }
+        render();
+        if (!fromCalendar) {
+          document.querySelector(".detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+
+      document.getElementById("prevBtn").addEventListener("click", function () {
+        viewM--; if (viewM < 0) { viewM = 11; viewY--; } render();
+      });
+      document.getElementById("nextBtn").addEventListener("click", function () {
+        viewM++; if (viewM > 11) { viewM = 0; viewY++; } render();
+      });
+      document.getElementById("todayBtn").addEventListener("click", function () {
+        viewY = now.getFullYear(); viewM = now.getMonth(); selectedKey = todayKey; render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
