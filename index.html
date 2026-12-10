@@ -6,9 +6,6 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>Rekap Setor Koin</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <style>
       button, select, summary { min-height: 2.25rem; }
 
@@ -61,7 +58,7 @@
         margin: 0;
         background: var(--bg);
         color: var(--ink);
-        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
         line-height: 1.5;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
         transition: background-color .2s ease, color .2s ease;
@@ -82,7 +79,7 @@
       .mast-row {
         display: flex; justify-content: space-between; align-items: center;
         gap: 16px; flex-wrap: wrap;
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
         font-size: .78rem; letter-spacing: .08em; text-transform: uppercase;
       }
       .mast-row .brand { font-weight: 600; }
@@ -92,7 +89,7 @@
         display: inline-flex; align-items: center; gap: 8px;
         min-height: 40px; padding: 0 14px;
         background: transparent; border: 1px solid var(--ink); border-radius: 0;
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
         font-size: .78rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
       }
       .theme-btn:hover { background: var(--ink); color: var(--paper); }
@@ -114,13 +111,13 @@
       }
       .month-title {
         margin: 10px 0 0;
-        font-family: "Newsreader", Georgia, serif;
+        font-family: Georgia, "Times New Roman", "Nimbus Roman", serif;
         font-size: clamp(2.7rem, 9vw, 4.3rem);
         font-weight: 600; letter-spacing: -0.015em; line-height: .95;
       }
       .month-sub {
         margin: 8px 0 0; color: var(--muted);
-        font-family: "Newsreader", Georgia, serif; font-style: italic;
+        font-family: Georgia, "Times New Roman", "Nimbus Roman", serif; font-style: italic;
         font-size: 1.05rem;
       }
       .nav { display: flex; align-items: stretch; gap: 0; padding-bottom: 4px; }
@@ -132,7 +129,7 @@
       .nav-btn + .today-btn, .today-btn + .nav-btn { border-left: none; }
       .today-btn {
         padding: 0 18px;
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
         font-size: .8rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
       }
       .nav-btn:hover, .today-btn:hover { background: var(--ink); color: var(--paper); }
@@ -161,24 +158,24 @@
 
       .section-head {
         margin: 0 0 14px;
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
         font-size: .74rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
       }
 
       /* ---------- Recap: ledger figures, not stat cards ---------- */
       .recap .label {
         margin: 0; color: var(--muted);
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
         font-size: .74rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
       }
       .recap .total {
         margin: 6px 0 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
         font-size: clamp(2.4rem, 10vw, 3.4rem); font-weight: 600;
         letter-spacing: -0.03em; line-height: 1;
       }
       .recap .total .unit {
-        font-family: "Newsreader", Georgia, serif; font-style: italic;
+        font-family: Georgia, "Times New Roman", "Nimbus Roman", serif; font-style: italic;
         font-size: 1.25rem; font-weight: 500; color: var(--muted); letter-spacing: 0;
       }
       .stats { margin-top: 18px; border-top: 1px solid var(--ink); }
@@ -191,7 +188,7 @@
       .stat::after { content: ""; order: 2; flex: 1; border-bottom: 1px dotted var(--faint); transform: translateY(-4px); }
       .stat .v {
         order: 3;
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
         font-weight: 600; font-size: 1rem;
       }
       .recap .alltime {
@@ -199,7 +196,7 @@
         padding-top: 12px; font-size: .92rem; font-weight: 600;
       }
       .recap .alltime strong {
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
         font-weight: 600; color: var(--green);
       }
 
@@ -208,7 +205,7 @@
       .weekdays { border-bottom: 1px solid var(--ink); }
       .weekdays span {
         padding: 0 0 8px 8px;
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
         font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
         color: var(--muted);
       }
@@ -223,7 +220,7 @@
       }
       .day:hover { background: var(--green-soft); }
       .day .num {
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
         font-weight: 500; font-size: .92rem; line-height: 1;
         display: inline-grid; place-items: center;
         min-width: 26px; height: 26px; margin: -2px 0 0 -3px;
@@ -239,7 +236,7 @@
       .day.has-entry.today .num { color: #fff; box-shadow: inset 0 0 0 1.5px #ffb9b0; }
       .day.selected { box-shadow: inset 0 0 0 2px var(--ink); z-index: 1; }
       .day .amt {
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
         font-size: .72rem; font-weight: 600; letter-spacing: -0.01em;
         max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
@@ -253,16 +250,16 @@
 
       /* ---------- Detail ---------- */
       .detail h2 {
-        margin: 0; font-family: "Newsreader", Georgia, serif;
+        margin: 0; font-family: Georgia, "Times New Roman", "Nimbus Roman", serif;
         font-size: 1.45rem; font-weight: 600; line-height: 1.15;
       }
       .detail .date-line {
         margin: 3px 0 0; color: var(--muted);
-        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem;
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: .8rem;
       }
       .detail-empty, .history-empty {
         margin: 12px 0 0; color: var(--muted);
-        font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: 1.02rem;
+        font-family: Georgia, "Times New Roman", "Nimbus Roman", serif; font-style: italic; font-size: 1.02rem;
       }
       .entry { margin-top: 14px; padding-top: 12px; border-top: 1px dotted var(--faint); }
       .entry .row { display: flex; align-items: baseline; gap: 10px; }
@@ -272,11 +269,11 @@
       .entry .row::after { content: ""; flex: 1; border-bottom: 1px dotted var(--faint); transform: translateY(-4px); }
       .entry .amount {
         order: 2;
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
         font-size: 1.3rem; font-weight: 600; color: var(--green);
       }
       .entry .amount small {
-        font-family: "Newsreader", Georgia, serif; font-style: italic;
+        font-family: Georgia, "Times New Roman", "Nimbus Roman", serif; font-style: italic;
         font-size: .95rem; font-weight: 500; color: var(--muted);
       }
       .entry .note { margin: 6px 0 0; font-size: .94rem; white-space: pre-wrap; }
@@ -286,17 +283,17 @@
         font-weight: 600; font-size: .95rem;
       }
       .detail .day-total strong {
-        font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--green);
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; color: var(--green);
       }
 
       /* ---------- History: ledger lines ---------- */
       .history h2 {
-        margin: 0; font-family: "Newsreader", Georgia, serif;
+        margin: 0; font-family: Georgia, "Times New Roman", "Nimbus Roman", serif;
         font-size: 1.45rem; font-weight: 600; line-height: 1.15;
       }
       .history .sub {
         margin: 3px 0 0; color: var(--muted);
-        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem;
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: .8rem;
       }
       .history ul { list-style: none; margin: 10px 0 0; padding: 0; }
       .history li { border-bottom: 1px dotted var(--faint); }
@@ -308,7 +305,7 @@
       .history li button:hover { background: var(--green-soft); }
       .history .badge {
         flex: none; width: 34px;
-        font-family: "Newsreader", Georgia, serif;
+        font-family: Georgia, "Times New Roman", "Nimbus Roman", serif;
         font-size: 1.5rem; font-weight: 600; line-height: 1; color: var(--green);
       }
       .history .meta { flex: 1; min-width: 0; }
@@ -318,7 +315,7 @@
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
       .history .amt {
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
         font-weight: 600; color: var(--green); white-space: nowrap;
       }
 
