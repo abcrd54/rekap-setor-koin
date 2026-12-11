@@ -277,7 +277,6 @@
         font-family: Georgia, "Times New Roman", "Nimbus Roman", serif; font-style: italic;
         font-size: .95rem; font-weight: 500; color: var(--muted);
       }
-      .entry .note-sum { margin: 6px 0 0; font-size: .94rem; }
       .entry .note-list { margin: 6px 0 0; font-size: .94rem; white-space: pre-wrap; }
       .note-toggle { margin-top: 8px; padding: 6px 10px; border: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: .82rem; cursor: pointer; }
       .note-toggle:hover { background: var(--ink); color: var(--paper); }
@@ -655,10 +654,8 @@
           entries.length > 1 ? entries.length + " setoran" : "Setoran tercatat";
         var html = entries.map(function (e) {
           var lines = (e.note || "").split("\n");
-          var sum = lines[0] || "";
           var rest = lines.slice(1).filter(function (l) { return l.trim(); });
           var noteHtml = "";
-          if (sum) noteHtml += '<p class="note-sum">' + esc(sum) + "</p>";
           if (rest.length) {
             noteHtml += '<button type="button" class="note-toggle" data-count="' + rest.length + '" aria-expanded="false">Lihat ' + rest.length + " nama</button>" +
               '<p class="note-list" hidden>' + esc(rest.join("\n")) + "</p>";
